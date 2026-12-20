@@ -12,7 +12,7 @@ One repo per archive; the upstream is the directory that contains the release br
   mount: /alpine
   upstreams:
     - url: https://dl-cdn.alpinelinux.org/alpine
-    - url: http://mirror.arvancloud.ir/alpine     # optional alternate mirror
+    - url: https://mirror.example/alpine          # optional alternate mirror
 ```
 
 Alternate mirrors listed together must mirror the same archive.
