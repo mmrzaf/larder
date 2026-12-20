@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.3] - 2026-12-20
+
+- Serve relative file links under `/simple/<project>/` as immutable files fetched from the upstreams in order, with the digest from the project index checked on commit.
+
 ## [1.0.2] - 2026-11-27
 
 - Verify a blob file that already exists at its digest path before using it; a zero-length or damaged file is replaced with the bytes just written instead of becoming the metadata for the object.
