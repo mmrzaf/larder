@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.4] - 2026-12-20
+
+- Forward the configured `GOPROXY` to the Gitman image build, falling back to the Go default when it is unset.
+
 ## [1.0.3] - 2026-12-20
 
 - Serve relative file links under `/simple/<project>/` as immutable files fetched from the upstreams in order, with the digest from the project index checked on commit.
