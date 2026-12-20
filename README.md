@@ -206,7 +206,7 @@ existing Go, Maven, or generic cache trees without contacting an upstream.
 toolchain exists, coverage thresholds, module verification, hygiene checks,
 and documentation consistency tests. `scripts/acceptance.sh` runs the real npm,
 pip, apt and apk clients and fails on any skipped check. The tag-release
-workflow currently requires the npm acceptance suite (`ACCEPT_SUITES=npm`);
+workflow requires the npm and PyPI acceptance suites (`ACCEPT_SUITES="npm pypi"`);
 the full acceptance matrix remains available locally. `scripts/e2e-real.sh` runs
 other ecosystems' clients when `LARDER_E2E=1` is set and skips tools that are
 not installed; a skip there is not a pass.

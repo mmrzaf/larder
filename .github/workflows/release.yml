@@ -67,7 +67,7 @@ jobs:
       - run: ./scripts/ci.sh
 
   acceptance:
-    name: Acceptance (npm)
+    name: Acceptance (npm, pypi)
     needs: metadata
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -81,12 +81,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # Release-gated acceptance currently covers npm; the remaining suites
+      # Release-gated acceptance covers npm and PyPI; the remaining suites
       # stay available through make acceptance and ACCEPT_SUITES locally.
-      - name: Real npm acceptance
+      - name: Real npm and PyPI acceptance
         run: ./scripts/acceptance.sh
         env:
-          ACCEPT_SUITES: npm
+          ACCEPT_SUITES: "npm pypi"
 
   publish:
     name: Publish
