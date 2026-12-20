@@ -7,7 +7,7 @@
 | Unit | functions and packages: classification tables, parsers, rewriting, eviction ordering, config validation | none |
 | Integration | engine plus store plus index plus fake upstreams through the real HTTP handler | loopback only |
 | End to end | `larder serve` subprocess plus CLI commands against fake upstreams | loopback only |
-| Real-client acceptance | real `npm`, `pip`, `apt` and `apk` clients, in clean containers or with clean caches, against a real Larder binary and real registries; the release workflow gates npm only | internet, Docker, Node; nothing may be skipped in selected suites |
+| Real-client acceptance | real `npm`, `pip`, `apt` and `apk` clients, in clean containers or with clean caches, against a real Larder binary and real registries; the release workflow gates npm and pypi | internet, Docker, Node; nothing may be skipped in selected suites |
 | Real client (opt in) | real `go`, `pip`, `cargo`, `gradle`, `rustup` and others against a running Larder with real or fake upstreams | optional, `LARDER_E2E=1` |
 
 Hermetic levels run in `go test ./...` with no internet access.
@@ -41,7 +41,7 @@ Report with `go test -cover ./...`; thresholds in [coding standards](coding-stan
 
 ## Acceptance suite (`scripts/acceptance.sh`)
 
-`make acceptance` runs real clients against a real `larder serve` binary and the real npm, Debian and Ubuntu archives. **Nothing is skipped**: a missing tool (go, node, npm, docker, curl), an unreachable registry or a failed assertion ends the script with a non-zero status, and the last line is `PASS: <n> checks, no skips` only when every check ran. `ACCEPT_SUITES` selects suites (default `npm apt pypi alpine crash diskfull`), `ACCEPT_DISTROS` the apt images (default `debian:bookworm debian:trixie ubuntu:22.04 ubuntu:24.04`) and `ACCEPT_ALPINES` the Alpine images (default `alpine:3.20 alpine:3.22`); the tag-release workflow currently runs `ACCEPT_SUITES=npm`. Run the full default suite independently when validating PyPI, apt, Alpine, crash and disk-full behavior; those ecosystems are not yet release-gated. `ACCEPT_UPSTREAM_PROXY=env` sends Larder's own upstream traffic through `HTTPS_PROXY` on networks that require it.
+`make acceptance` runs real clients against a real `larder serve` binary and the real npm, Debian and Ubuntu archives. **Nothing is skipped**: a missing tool (go, node, npm, docker, curl), an unreachable registry or a failed assertion ends the script with a non-zero status, and the last line is `PASS: <n> checks, no skips` only when every check ran. `ACCEPT_SUITES` selects suites (default `npm apt pypi alpine crash diskfull`), `ACCEPT_DISTROS` the apt images (default `debian:bookworm debian:trixie ubuntu:22.04 ubuntu:24.04`) and `ACCEPT_ALPINES` the Alpine images (default `alpine:3.20 alpine:3.22`); the tag-release workflow runs `ACCEPT_SUITES="npm pypi"`. Run the full default suite independently when validating apt, Alpine, crash and disk-full behavior; those ecosystems are not yet release-gated. `ACCEPT_UPSTREAM_PROXY=env` sends Larder's own upstream traffic through `HTTPS_PROXY` on networks that require it.
 
 Every client is forced through Larder: npm runs with a dead HTTP(S) proxy and apt with a dead `Acquire::http::Proxy` except for the Larder address, so a request that bypassed Larder would fail. Client caches are always clean (a fresh npm cache directory, a fresh container). Traffic is asserted from Larder's own request log and metrics.
 
