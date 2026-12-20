@@ -43,8 +43,15 @@ func TestMatrix_P01_Classification(t *testing.T) {
 		{Name: "relative wheel", Path: "/packages/demo.whl", Want: kinds.Plan{Class: kinds.Immutable, Key: "/packages/demo.whl", UpstreamPath: "/packages/demo.whl", Binary: true}},
 		{Name: "relative sdist", Path: "/packages/demo.tar.gz", Want: kinds.Plan{Class: kinds.Immutable, Key: "/packages/demo.tar.gz", UpstreamPath: "/packages/demo.tar.gz", Binary: true}},
 		{Name: "metadata", Path: "/packages/demo.whl.metadata", Want: kinds.Plan{Class: kinds.Immutable, Key: "/packages/demo.whl.metadata", UpstreamPath: "/packages/demo.whl.metadata", Binary: true}},
+		{Name: "project relative wheel", Path: "/simple/demo/demo-1.0.0-py3-none-any.whl", Want: kinds.Plan{Class: kinds.Immutable, Key: "/simple/demo/demo-1.0.0-py3-none-any.whl", UpstreamPath: "/simple/demo/demo-1.0.0-py3-none-any.whl", Binary: true}},
+		{Name: "project relative sdist", Path: "/simple/demo/demo-1.0.0.tar.gz", Want: kinds.Plan{Class: kinds.Immutable, Key: "/simple/demo/demo-1.0.0.tar.gz", UpstreamPath: "/simple/demo/demo-1.0.0.tar.gz", Binary: true}},
+		{Name: "project relative metadata", Path: "/simple/demo/demo-1.0.0-py3-none-any.whl.metadata", Want: kinds.Plan{Class: kinds.Immutable, Key: "/simple/demo/demo-1.0.0-py3-none-any.whl.metadata", UpstreamPath: "/simple/demo/demo-1.0.0-py3-none-any.whl.metadata", Binary: true}},
+		{Name: "project relative nested", Path: "/simple/demo/files/demo-1.0.0-py3-none-any.whl", Want: kinds.Plan{Class: kinds.Immutable, Key: "/simple/demo/files/demo-1.0.0-py3-none-any.whl", UpstreamPath: "/simple/demo/files/demo-1.0.0-py3-none-any.whl", Binary: true}},
+		{Name: "dot project without slash", Path: "/simple/demo.whl", Want: kinds.Plan{Class: 0, Key: "/simple/demo.whl", UpstreamPath: "/simple/demo.whl", Redirect: "/pypi/simple/demo-whl/"}},
 		{Name: "denied host", Path: "/_files/evil.example/packages/demo.whl", WantErr: http.StatusForbidden},
 		{Name: "denied path", Path: "/demo/other", Want: kinds.Plan{Class: kinds.Deny, Key: "/demo/other", UpstreamPath: "/demo/other"}},
+		{Name: "denied under project", Path: "/simple/demo/other", Want: kinds.Plan{Class: kinds.Deny, Key: "/simple/demo/other", UpstreamPath: "/simple/demo/other"}},
+		{Name: "denied trailing slash file", Path: "/simple/demo/demo-1.0.0-py3-none-any.whl/", Want: kinds.Plan{Class: kinds.Deny, Key: "/simple/demo/demo-1.0.0-py3-none-any.whl/", UpstreamPath: "/simple/demo/demo-1.0.0-py3-none-any.whl/"}},
 		{Name: "root", Path: "/", Want: kinds.Plan{Class: kinds.Deny, Key: "/", UpstreamPath: "/"}},
 	})
 }

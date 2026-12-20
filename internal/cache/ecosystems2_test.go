@@ -360,6 +360,60 @@ func TestMatrix_P07_MetadataExpectation(t *testing.T) {
 	mustHeader(t, rec, "X-Larder-Verified", "1")
 }
 
+func TestMatrix_P11_ProjectRelativeFile(t *testing.T) {
+	e := env.New(t, env.Options{Repo: pypiRepo()})
+	wheel := testutil.Fixture(t, "pypi", "demo-1.0.0-py3-none-any.whl")
+	index := []byte(`<html><body><a href="demo-1.0.0-py3-none-any.whl#sha256=b7f07af218bb2252409a921df8b2c310cc5561d24534b93866f1bc8b1374f7bc">demo-1.0.0-py3-none-any.whl</a></body></html>`)
+	e.Upstream.Set("/simple/demo/", testutil.Route{Body: index, Header: http.Header{"Content-Type": []string{"text/html"}}})
+	indexRec := e.GET("/simple/demo/")
+	mustCode(t, indexRec, 200)
+	if !strings.Contains(indexRec.Body.String(), `href="demo-1.0.0-py3-none-any.whl#sha256=`) {
+		t.Fatalf("relative link was changed: %s", indexRec.Body.String())
+	}
+	filePath := "/simple/demo/demo-1.0.0-py3-none-any.whl"
+	e.Upstream.Set(filePath, testutil.Route{Body: wheel})
+	rec := e.GET(filePath)
+	mustCode(t, rec, 200)
+	mustHeader(t, rec, "X-Larder-Cache", "MISS")
+	mustHeader(t, rec, "X-Larder-Verified", "1")
+	if !bytes.Equal(rec.Body.Bytes(), wheel) {
+		t.Fatal("wheel body differs")
+	}
+	if e.Upstream.Count(filePath) != 1 {
+		t.Fatalf("upstream count = %d, want 1", e.Upstream.Count(filePath))
+	}
+	mixed := env.New(t, env.Options{Repo: pypiRepo()})
+	mixed.Upstream.Set("/simple/demo/", testutil.Route{Body: index, Header: http.Header{"Content-Type": []string{"text/html"}}})
+	mustCode(t, mixed.GET("/simple/demo/"), 200)
+	mixed.Upstream.Set(filePath, testutil.Route{Body: []byte("substituted")})
+	mustCode(t, mixed.GET(filePath), http.StatusBadGateway)
+	if mixed.Metrics.VerifyFailures.With("pypi").Value() == 0 {
+		t.Fatal("mismatch did not increment verify failures")
+	}
+}
+
+func TestMatrix_P11_RelativeFileFallback(t *testing.T) {
+	e := env.New(t, env.Options{Repo: pypiRepo(), UpstreamCount: 2})
+	wheel := testutil.Fixture(t, "pypi", "demo-1.0.0-py3-none-any.whl")
+	index := []byte(`<html><body><a href="demo-1.0.0-py3-none-any.whl#sha256=b7f07af218bb2252409a921df8b2c310cc5561d24534b93866f1bc8b1374f7bc">demo-1.0.0-py3-none-any.whl</a></body></html>`)
+	e.Fakes[0].Set("/simple/demo/", testutil.Route{Status: http.StatusNotFound})
+	e.Fakes[1].Set("/simple/demo/", testutil.Route{Body: index, Header: http.Header{"Content-Type": []string{"text/html"}}})
+	mustCode(t, e.GET("/simple/demo/"), 200)
+	filePath := "/simple/demo/demo-1.0.0-py3-none-any.whl"
+	e.Fakes[0].Set(filePath, testutil.Route{Status: http.StatusNotFound})
+	e.Fakes[1].Set(filePath, testutil.Route{Body: wheel})
+	rec := e.GET(filePath)
+	mustCode(t, rec, 200)
+	mustHeader(t, rec, "X-Larder-Cache", "MISS")
+	mustHeader(t, rec, "X-Larder-Verified", "1")
+	if !bytes.Equal(rec.Body.Bytes(), wheel) {
+		t.Fatal("wheel body differs")
+	}
+	if e.Fakes[0].Count(filePath) != 1 || e.Fakes[1].Count(filePath) != 1 {
+		t.Fatalf("upstream counts = %d, %d", e.Fakes[0].Count(filePath), e.Fakes[1].Count(filePath))
+	}
+}
+
 func TestMatrix_P08_Variants(t *testing.T) {
 	e := env.New(t, env.Options{Repo: pypiRepo()})
 	e.Upstream.Set("/simple/demo/", testutil.Route{

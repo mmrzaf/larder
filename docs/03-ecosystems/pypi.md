@@ -15,15 +15,16 @@ pip config set global.index-url https://larder.example/pypi/simple/
 | `/simple/` | mutable | project list; `fresh_ttl` 3600 s; large, stored gzip at rest |
 | `/simple/<project>/` | mutable, variants `html` and `json` | `<project>` is normalized (PEP 503: lowercase, runs of `-_.` become `-`); a non-normalized request gets a 301 to the normalized path |
 | `/<project>/json`, `/<project>/<version>/json` | mutable | metadata API used by poetry and others; rewritten like indexes |
+| `/simple/<project>/<path>` ending in a file suffix | immutable | relative file links from a project index, fetched from upstream at the same path |
 | `/_files/<host>/<path>` | immutable | file download from an allowed host (see below) |
-| path ending in `.whl .tar.gz .zip .tar.bz2 .egg .exe .msi .metadata .asc` | immutable | relative links from mirrors whose indexes use paths like `/packages/...` |
+| other path ending in `.whl .tar.gz .zip .tar.bz2 .egg .exe .msi .metadata .asc` | immutable | relative links from upstreams whose indexes use paths like `/packages/...` |
 | everything else | deny | |
 
 Variant selection: `Accept` containing `application/vnd.pypi.simple.v1+json` or `application/vnd.pypi.simple.latest+json` selects `json`; otherwise `html`. The same value is sent upstream.
 
 ## Rewriting
 
-Index documents contain absolute file URLs (usually `https://files.pythonhosted.org/packages/...`). Larder rewrites every occurrence of `<scheme>://<host>/` where `<host>` is an allowed file host to `<public base>/<mount>/_files/<host>/`. Query strings and fragments (`#sha256=...`) are preserved. The same replacement applies to HTML `href`, JSON `url`, and `.metadata` references. Relative links are left alone and resolved by the client against Larder's own path, which the "path ending in" rule serves from the upstream.
+Index documents contain absolute file URLs (usually `https://files.pythonhosted.org/packages/...`). Larder rewrites every occurrence of `<scheme>://<host>/` where `<host>` is an allowed file host to `<public base>/<mount>/_files/<host>/`. Query strings and fragments (`#sha256=...`) are preserved. The same replacement applies to HTML `href`, JSON `url`, and `.metadata` references. Relative links are left alone and resolved by the client against Larder's own path; the resolved path is served from the upstream when it is under `/simple/<project>/` or ends in a file suffix.
 
 Allowed file hosts: the hosts of all configured upstreams plus `files_hosts` (default `files.pythonhosted.org`). A request to `_files/<host>/...` for any other host returns 403.
 

@@ -84,6 +84,13 @@ func (k *Kind) Classify(req kinds.Request) (kinds.Plan, error) {
 		return plan, nil
 	case strings.HasPrefix(pathValue, "/simple/"):
 		rest := strings.TrimPrefix(pathValue, "/simple/")
+		if relativeFile(pathValue) {
+			if project, file, ok := strings.Cut(rest, "/"); ok && project != "" && file != "" {
+				plan.Class = kinds.Immutable
+				plan.Binary = true
+				return plan, nil
+			}
+		}
 		project := strings.TrimSuffix(rest, "/")
 		if project == "" || strings.Contains(project, "/") {
 			plan.Class = kinds.Deny

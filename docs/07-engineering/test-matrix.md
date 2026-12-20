@@ -137,6 +137,7 @@ Every scenario has an ID and exists as a test named `TestMatrix_<ID>_<Descriptio
 | P08 | variant selection | JSON and HTML stored separately |
 | P09 | root `/simple/` index | large document, gzip at rest, TTL 3600 s |
 | P10 (R) | real `pip install --require-hashes` cold, concurrent, warm after a restart and with the upstream unreachable (`scripts/acceptance.sh`, suite `pypi`) | succeeds; the wheels match their hashes; an uncached package fails |
+| P11 | bare relative file link under a project index, including fallback past an upstream 404 | file path classified immutable, fetched from upstream under `/simple/<project>/`, verified by the digest in the index; mismatch rejected |
 
 ## Rust (R)
 
